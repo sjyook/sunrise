@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#16245e" />
+    <meta name="description" content="12지신 봉제 인형이 되어 동해 바닷가에서 함께 해돋이를 보고 새해 소원 풍등을 띄워요." />
+    <meta property="og:title" content="해맞이 바다" />
+    <meta property="og:description" content="함께 해돋이를 보고 새해 소원 풍등을 띄워요." />
+    <title>해맞이 바다</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body data-mode="loading">
+    <div id="loading" role="status"><i></i><strong>해맞이 바다</strong><span>바닷가로 가는 중이에요</span><small>오래 걸리면 새로고침해 주세요.</small></div>
+    <canvas id="view" tabindex="0" aria-label="해돋이 바닷가. 바닥을 누르거나 조이스틱, 방향키로 걷고, 드래그해서 둘러봐요."></canvas>
+    <div id="names" aria-hidden="true"></div>
+    <div id="gauge" aria-hidden="true" hidden></div>
+
+    <header id="top">
+      <div id="place"><strong>해맞이 바다</strong><button id="people" type="button" title="모두의 소원 보기"><span id="count">연결하는 중</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button></div>
+      <div id="when"><p id="clock" role="timer"></p><button id="call" type="button" hidden>해 부르기</button></div>
+      <div id="tools">
+        <button id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8c3 0 3 3 6 3s3-3 6-3 3 3 6 3M2 14c3 0 3 3 6 3s3-3 6-3 3 3 6 3" /></svg><span>파도 소리</span></button>
+        <button id="invite" type="button"><svg viewBox="0 0 24 24"><path d="M9 15l6-6M10.5 6.5l1.8-1.8a4.5 4.5 0 0 1 6.4 6.4l-1.8 1.8M13.5 17.5l-1.8 1.8a4.5 4.5 0 0 1-6.4-6.4l1.8-1.8" /></svg><span>친구 초대</span></button>
+        <button id="dressup" type="button"><svg viewBox="0 0 24 24"><path d="M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3c-1 2-7 2-8 0z" /></svg><span>꾸미기</span></button>
+      </div>
+      <button id="back" type="button" hidden>모닥불로 돌아가기</button>
+    </header>
+
+    <section id="intro">
+      <h1>해맞이 바다</h1>
+      <p>같이 해 뜨는 걸 보고, 새해 소원을 풍등에 실어 보내요.</p>
+    </section>
+
+    <form id="lobby" autocomplete="off">
+      <h2>해돋이 방 만들기</h2>
+      <p id="lobbynote" role="alert" hidden></p>
+      <fieldset>
+        <legend>해는 언제 뜰까요?</legend>
+        <label class="pick"><input type="radio" name="sun" value="soon" checked /><span>원하는 시각<small id="soonhint"></small></span></label>
+        <div id="waits">
+          <label><input type="radio" name="wait" value="5" />5분 뒤</label>
+          <label><input type="radio" name="wait" value="10" checked />10분 뒤</label>
+          <label><input type="radio" name="wait" value="30" />30분 뒤</label>
+          <label><input type="radio" name="wait" value="at" />직접 정하기</label>
+          <input id="sunat" type="time" aria-label="해가 뜰 시각" />
+        </div>
+        <label class="pick"><input type="radio" name="sun" value="real" /><span>실제 한국 시간<small id="realhint"></small></span></label>
+      </fieldset>
+      <button id="create" class="main">방 만들기</button>
+      <p class="hint">초대 링크를 받은 사람만 들어올 수 있어요.</p>
+    </form>
+
+    <form id="closet" autocomplete="off">
+      <label id="namebox">이름<input id="name" maxlength="10" placeholder="바닷가에서 쓸 이름" /></label>
+      <div id="tabs" role="tablist" aria-label="꾸밀 부분"></div>
+      <div id="shelf" role="tabpanel"></div>
+      <div id="actions">
+        <button id="shuffle" type="button">아무거나 입기</button>
+        <button id="enter" type="submit">해돋이 보러 가기</button>
+      </div>
+      <p id="roomtime" class="hint" hidden></p>
+    </form>
+
+    <div id="stick" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M53 15l7-7 7 7M53 105l7 7 7-7M15 53l-7 7 7 7M105 53l7 7-7 7" /></svg><i></i></div>
+    <button id="wish" type="button"><svg viewBox="0 0 100 116" aria-hidden="true">
+      <defs><radialGradient id="paper" cx="0.5" cy="0.92" r="0.95"><stop offset="0" stop-color="#fffbe0" /><stop offset="0.45" stop-color="#ffe08a" /><stop offset="1" stop-color="#ffae4d" /></radialGradient></defs>
+      <path fill="url(#paper)" d="M50 4c30 0 45 17 43 41-2 23-11 40-15 55H22C18 85 9 68 7 45 5 21 20 4 50 4z" />
+      <path fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="2" d="M35 6c-14 26-12 62-3 93M65 6c14 26 12 62 3 93" />
+      <ellipse cx="50" cy="101" rx="28" ry="7" fill="#e0633a" /><ellipse cx="50" cy="100" rx="21" ry="4" fill="#fff6c8" />
+    </svg><span>소원 빌기</span></button>
+    <button id="say" type="button" title="채팅 ( / )"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3 9 7s-4 7-9 7c-1 0-2 0-3-.4L4.5 20l1-4C4 14.7 3 13 3 11c0-4 4-7 9-7zM8 11h.01M12 11h.01M16 11h.01" /></svg>채팅</button>
+    <button id="run" type="button" aria-pressed="false" title="달리기 ( Shift )"><svg viewBox="0 0 24 24"><path d="M15.5 4.6h.01M8 9l4-2 3 3 3 1M12 7l-2 6 4 2.5V21M10 13l-2 4-4 .5M2.5 8.5h2M2 12h3" /></svg>달리기</button>
+    <button id="hop" type="button" title="점프 ( Space ). 길게 누르면 높이 점프, 공중에서 한 번 더 누르면 2단 점프"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 8.5l5-5 5 5M5 20c4-2.5 10-2.5 14 0" /></svg>점프</button>
+    <button id="net" type="button" title="잠자리채 휘두르기 ( E )"><svg viewBox="0 0 24 24"><path d="M15 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM10.7 13.3L3 21M11 5l8 8M19 5l-8 8" /></svg><span id="netname">잠자리채</span></button>
+    <button id="act" type="button" aria-expanded="false" aria-controls="emotes"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg><span id="actface"></span>리액션</button>
+    <nav id="emotes" aria-label="리액션"></nav>
+    <section id="chat" aria-label="채팅">
+      <div id="log"><ol id="talks" aria-live="polite"></ol></div>
+      <form id="sayform" autocomplete="off"><input id="saytext" maxlength="40" enterkeyhint="send" aria-label="바닷가에 있는 모두에게 할 말" placeholder="바닷가에 있는 모두에게 말해요" /><button id="send">보내기</button></form>
+    </section>
+    <p id="banner" role="status" hidden></p>
+    <p id="toast" role="status"></p>
+
+    <section id="credits" aria-label="함께 띄운 소원">
+      <div id="reel"><div id="roll">
+        <h2 id="rolltitle"></h2>
+        <ul id="rollwishes"></ul>
+        <div id="rollend"><strong>모두의 소원이<br />이루어지기를</strong><span id="rolltotal"></span><span>새해 복 많이 받으세요</span></div>
+      </div></div>
+      <button id="rollstop" type="button">그만 보기</button>
+    </section>
+
+    <dialog id="invitecard" aria-labelledby="invitetitle">
+      <form method="dialog">
+        <h2 id="invitetitle">방을 만들었어요</h2>
+        <p>이 링크를 친구에게 보내면 같은 바닷가에서 만나요.</p>
+        <p id="invitelink"></p>
+        <div class="row"><button>나중에</button><button id="invitenow" type="button" class="main">초대 링크 보내기</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="callform" aria-labelledby="calltitle">
+      <form method="dialog">
+        <h2 id="calltitle">해를 불러 볼까요?</h2>
+        <p id="callnote"></p>
+        <div class="row"><button value="wait">더 기다리기</button><button value="call" class="main" autofocus>해 부르기</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="wishform" aria-labelledby="wishtitle">
+      <form method="dialog">
+        <h2 id="wishtitle">새해 소원을 적어 주세요</h2>
+        <textarea id="wishtext" maxlength="60" rows="3" required placeholder="올해는 가족 모두 건강하게 해 주세요"></textarea>
+        <p class="note"><span>풍등에 적은 소원과 이름은 이 방에 들어온 모두가 볼 수 있어요. 연락처는 적지 마세요.</span><output id="wishcount">0/60</output></p>
+        <div class="row"><button value="cancel" formnovalidate>닫기</button><button value="send" class="main">풍등 띄우기</button></div>
+        <button id="wishpeek" type="button" class="quiet">모두의 소원 보기</button>
+      </form>
+    </dialog>
+
+    <dialog id="wishbook" aria-labelledby="booktitle">
+      <form method="dialog">
+        <h2 id="booktitle">모두의 소원</h2>
+        <p id="booknote" role="status"></p>
+        <ul id="booklist" tabindex="0" aria-label="지금까지 떠오른 소원"></ul>
+        <div class="row"><button class="main" autofocus>닫기</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="wishcard" aria-labelledby="cardtext">
+      <form method="dialog">
+        <blockquote id="cardtext"></blockquote>
+        <p id="cardname"></p>
+        <div class="row"><button value="report">신고하기</button><button value="close" class="main" autofocus>닫기</button></div>
+      </form>
+    </dialog>
+    <dialog id="talkcard" aria-labelledby="talktext">
+      <form method="dialog">
+        <blockquote id="talktext"></blockquote>
+        <p id="talkname"></p>
+        <div class="row"><button id="talkmute" value="mute"></button><button value="close" class="main" autofocus>닫기</button></div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>
